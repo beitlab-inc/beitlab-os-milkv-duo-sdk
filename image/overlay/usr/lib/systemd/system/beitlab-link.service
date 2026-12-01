@@ -1,5 +1,5 @@
 [Unit]
-Description=beitlab Studio link (outbound to the Studio's device-hub)
+Description=beitlab Studio link (outbound to Beitlab Studio)
 Documentation=file:/etc/duo-playground-release
 Wants=network-online.target
 After=network-online.target time-sync.target beitlab-studio-import.service rtos-agent.service beitlab-board-status.service

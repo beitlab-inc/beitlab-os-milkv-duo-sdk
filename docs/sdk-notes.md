@@ -1395,7 +1395,7 @@ including Python 3 on the board (standard library only, no pip).
 - `scripts/check-rootfs-studio.py` runs on each variant's rootfs tarball, next to the existing
   checks.
 - Imager and `configure-image.py`: board question / `--board`, `--studio-url` / `--no-studio`,
-  device secret, claim code (same derivation and test vectors as the Studio's device-hub),
+  device secret, claim code (same derivation and test vectors as Beitlab Studio),
   board card, `studio-supported` marker check; GitHub assets are chosen by variant.
 
 Tests: `python3 -m pytest -q scripts/tests`: 138 passed (host Ubuntu 24.04, BusyBox, mtools,
@@ -1439,7 +1439,7 @@ is not built (no inspector firmware yet).
 ## Human Studio terminal — 2026-11-24
 
 Owner authorized the separate human PTY channel in PROMPT.md. Link version `0.5.0-terminal.1`
-advertises `terminal_v1` and relays fixed `/bin/sh -i` sessions outbound through device-hub,
+advertises `terminal_v1` and relays fixed `/bin/sh -i` sessions outbound through Studio,
 with Ctrl+C/resize, byte-preserving base64, retry acknowledgement, bounded buffers and teardown.
 No command job or AI terminal tool was added. The shell has the ordinary `beitlab` user's existing
 permissions and is not a sandbox; same-user credential exposure is not strengthened.
@@ -1449,8 +1449,7 @@ checks. Real host PTYs cover controlling tty, UTF-8, resize, Ctrl+C, process cle
 network watchdog; existing board-link/allowlist tests pass. Rootfs checker now requires the PTY
 extensions, and the cached arm64 rootfs passed (fcntl/termios/select/binascii/struct present).
 Studio final browser suite: **22 passed, 3 skipped**, using the real link in mock containers.
-The explicit robot-47 terminal check skipped because its old link lacks the capability; see
-`../robotics-studio/docs/progress/M2-terminal.md` for the full results and screenshots.
+The explicit robot-47 terminal check skipped because its old link lacks the capability.
 
 A standalone development preview was repacked from the local unprovisioned 0.5.0 image, changing
 only `/usr/bin/beitlab-link`, with readback/mode checks and clean `e2fsck -fn`. It is in
@@ -1477,7 +1476,7 @@ reports saved enable/enable-status/status registers on failure. This follows
 the enable-before-abort requirement also used by the [upstream DesignWare
 driver](https://github.com/torvalds/linux/blob/master/drivers/i2c/busses/i2c-designware-common.c).
 
-Verification from robotics-studio (relative paths shown exactly):
+Verification with Studio:
 
 - New MMIO regression first failed for both permitted profiles at
   `assert(imu_i2c4_init() == 0)` when a held master required ABORT.
@@ -1488,8 +1487,7 @@ Verification from robotics-studio (relative paths shown exactly):
   register diagnostics and absence of sensor reads/writes on failed init.
 - Same command with `test_profiles.py`: **6 passed**; `test_board_status.py`:
   **10 passed**.
-- Actual Studio `build_svc.compiler.compile_source` in the running local
-  build-svc container compiled `beitlabduino_imu` for standalone BMI160
+- Studio's firmware build compiled `beitlabduino_imu` for standalone BMI160
   (**340808 bytes**) and carrier BMI323 (**342200 bytes**), plus the explicit
   `beitlabduino_bmi160_j3` example (**322544 bytes**). New diagnostic string
   was present in both standalone ELFs. Temporary build outputs were removed.
@@ -1551,10 +1549,8 @@ Final follow-up checks:
   `ed019a1eccf6469289c8ab81fd514e54` (343168 bytes), successful `mcu.load`;
   logs repeatedly show `BMI160 not found at 0x68/0x69 ... abort=1`, with controller
   initialization now passing. No diagnostic firmware is left running.
-- Studio's local build worker temporarily rejected builds because it retained
-  zombie build-user processes. Its spool queue was empty before restarting only
-  that local Compose worker; the two final API builds then succeeded. See
-  `../robotics-studio/docs/progress/M2-imu-timeout.md` for exact evidence.
+- A local Studio build service temporarily rejected builds and was restarted;
+  the two final builds then succeeded.
 
 The recovery sequence is tested on the physical board, and the updated firmware
 is uploaded. The original held state was not reproduced after manual release,

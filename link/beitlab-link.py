@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """beitlab-link: connects this board to the beitlab Robotics Studio (PROMPT.md, 0.5.0).
 
-The board connects outbound to the Studio's device-hub over HTTPS (plain HTTP only for a lab URL)
+The board connects outbound to Beitlab Studio over HTTPS (plain HTTP only for a lab URL)
 and long-polls for jobs. Nothing listens on the board. Only the jobs in ALLOWLIST run; anything
 else is refused and logged. The C906 is reached only through the restricted `rtos-control` sudo
 helper and `bl_send`, so this program needs no privilege of its own. Standard library only.
@@ -122,7 +122,7 @@ def valid_url(url: str) -> bool:
     return bool(re.match(r"^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)", host))
 
 
-# ---- claim code (same derivation and vectors as robotics-studio device-hub) ----------------------
+# ---- claim code (same derivation and test vectors as Beitlab Studio) ----------------------------
 
 def secret_hash(secret: str) -> str:
     return hashlib.sha256(secret.encode("ascii")).hexdigest()
@@ -134,7 +134,7 @@ def claim_code(secret: str) -> str:
     return "".join(CROCKFORD[(bits >> shift) & 31] for shift in range(25, -1, -5))
 
 
-# ---- job allowlist (independent copy of robotics-studio device_hub/jobs.py) -----------------------
+# ---- job allowlist (an independent copy of Studio's allowlist) -----------------------------------
 
 class Refused(ValueError):
     pass

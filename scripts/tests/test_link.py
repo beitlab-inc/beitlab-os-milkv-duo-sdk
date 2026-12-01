@@ -1,5 +1,5 @@
 """beitlab-link (PROMPT.md 0.5.0): the job allowlist, the claim code, and the real link against a
-fake device-hub on localhost with fake rtos-control, bl_send and board-status programs."""
+fake Studio hub on localhost with fake rtos-control, bl_send and board-status programs."""
 import hashlib
 import importlib.util
 import json
@@ -23,7 +23,7 @@ SECRET = "0123456789abcdef" * 4
 
 
 class Allowlist(unittest.TestCase):
-    """Same vectors as robotics-studio services/device-hub/tests/test_contracts.py."""
+    """Same vectors as Beitlab Studio's own tests."""
 
     VALID = [
         {"type": "status"},

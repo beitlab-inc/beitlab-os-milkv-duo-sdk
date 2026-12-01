@@ -172,7 +172,7 @@ def studio_url(url):
 
 
 def claim_code(secret):
-    """Same derivation as beitlab-link and the Studio's device-hub (test vectors in scripts/tests)."""
+    """Same derivation as beitlab-link and Beitlab Studio (test vectors in scripts/tests)."""
     digest = hashlib.sha256(b"beitlab-claim-v1"
                             + bytes.fromhex(hashlib.sha256(secret.encode("ascii")).hexdigest())).digest()
     bits = int.from_bytes(digest[:4], "big") >> 2

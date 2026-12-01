@@ -622,9 +622,9 @@ importing or requiring the sibling robot/carrier repositories.
 ## Studio link and hardware identity (0.5.0)
 
 The 2026-11-23 product update connects the board to the beitlab Robotics
-Studio (`../robotics-studio`, PLAN.md section 5) and fixes the board type
+Studio and fixes the board type
 when the image is built. Students use only a browser: the board connects
-**outbound** to the Studio's `device-hub`, and nothing new listens on the
+**outbound** to Beitlab Studio, and nothing new listens on the
 board. Everything above stays in force. In particular uploads still stop
 and start the C906 through `remoteproc` and never reboot Linux, and
 network exposure of the board stays SSH only.
@@ -798,7 +798,7 @@ the report, then load the student's last program again with
 
 ### Acceptance (0.5.0)
 
-Host tests and `../robotics-studio/tools/mock_board`, which runs this
+Host tests and Studio's mock boards, which run this
 link against fake `rtos-control`, `bl_send` and inspector replies, cover
 the link, the allowlist, the import and the report decoding. The
 inspector builds with the SDK toolchain, and its decoding is tested with
@@ -815,7 +815,7 @@ recorded register values. Hardware tests stay **pending** in
 
 ### Human Studio terminal (owner authorized, 2026-11-24)
 
-The owner authorizes the browser Terminal in robotics-studio PLAN.md 5.7. This is a separate,
+The owner authorizes Studio's browser Terminal. This is a separate,
 human-operated PTY channel, not a new command job; keep the job allowlist unchanged and expose
 no terminal tool to the AI agent. Advertise `terminal_v1` in heartbeats. The link exchanges
 session state/input/resize/output outbound through `/v1/device/terminal`, using its device
