@@ -1,0 +1,11 @@
+# The sibling repository's own lint (run with any ruff >= 0.8):
+#   ruff check pi-link pi-link/pi-job   (from the repository root)
+line-length = 110
+target-version = "py39"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+
+[lint.per-file-ignores]
+# Tests start the real link and helper with fixed argv in temporary folders.
+"tests/**" = ["S101", "S105", "S108", "S603", "S607"]

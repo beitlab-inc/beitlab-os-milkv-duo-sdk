@@ -1,0 +1,17 @@
+Package: beitlab-pi-link
+Version: @VERSION@
+Architecture: all
+Maintainer: beitlab <noreply@beitlab.invalid>
+Depends: python3 (>= 3.9), sudo, adduser, systemd
+Section: net
+Priority: optional
+Homepage: https://beitlab.com
+Description: Outbound link from a Raspberry Pi to beitlab Robotics Studio
+ beitlab-pi-link connects a Raspberry Pi 4 or 5 outbound to the Studio and runs only
+ four jobs: status, linux.put, linux.run and linux.stop. Students' programs run as the unprivileged
+ beitlab-job account, which has no sudo rule. Nothing listens on a port.
+ .
+ An optional second service, beitlab-pi-terminal, gives the Studio a human terminal on the Pi: the
+ login shell of one local account the Pi's owner chooses (never root or the beitlab accounts). Whoever
+ controls the Studio account that claimed the Pi can act as that user, and as root if that user has
+ sudo.

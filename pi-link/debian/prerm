@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+# The terminal service (beitlab-pi-terminal) keeps running through an upgrade: the package may be
+# upgraded from the Studio terminal itself, and stopping the service would end that install. The
+# running terminal starts the new version by itself once no session is open.
+in_terminal_service() {
+    grep -qs 'beitlab-pi-terminal\.service' /proc/self/cgroup
+}
+if [ -d /run/systemd/system ] && { [ "$1" = remove ] || [ "$1" = upgrade ] || [ "$1" = deconfigure ]; }; then
+    systemctl stop beitlab-pi-link.service || true
+fi
+if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+    systemctl disable beitlab-pi-link.service beitlab-pi-terminal.service >/dev/null 2>&1 || true
+    if in_terminal_service; then
+        echo "beitlab-pi-link: removed from the Studio terminal; it closes when you disconnect" >&2
+    else
+        systemctl stop beitlab-pi-terminal.service || true
+    fi
+fi
+exit 0
