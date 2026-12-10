@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+if [ "$1" = purge ]; then
+    # The device secret goes too: a reinstalled Pi is a new board for the Studio.
+    rm -rf /var/lib/beitlab-pi-link /etc/beitlab-pi-link
+    # The system accounts stay (Debian practice: their uids may still own files).
+fi
+if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; fi
+exit 0

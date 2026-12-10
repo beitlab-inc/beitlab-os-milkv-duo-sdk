@@ -1,0 +1,33 @@
+[Unit]
+Description=beitlab Studio Pi link (outbound to the Studio)
+Documentation=file:/usr/share/doc/beitlab-pi-link/README.md
+Wants=network-online.target
+After=network-online.target time-sync.target
+# Off until the Studio address is set: beitlab-pi-link --set-url URL
+ConditionPathExists=/etc/beitlab-pi-link/url
+
+[Service]
+Type=simple
+User=beitlab-pi-link
+Group=beitlab-pi-link
+# The secret file is root-only; systemd hands it to this service alone (not to the job account).
+LoadCredential=device-secret:/etc/beitlab-pi-link/device-secret
+RuntimeDirectory=beitlab-pi-link
+RuntimeDirectoryMode=0755
+ExecStart=/usr/bin/beitlab-pi-link
+Restart=always
+RestartSec=10
+UMask=0077
+# Students' programs run as beitlab-job through `sudo -u beitlab-job pi-job` inside this unit, so
+# NoNewPrivileges= and the settings that imply it (SystemCallFilter=, RestrictSUIDSGID=,
+# ProtectKernel*=, PrivateDevices=, ...) would break sudo and are left out. What is set here also
+# applies to the jobs: /usr, /boot and /etc read-only, no /home, /root or /run/user, a private /tmp.
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+# Stopping the service ends every process in it, the jobs included.
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+# /etc/sudoers.d/beitlab-pi-link (installed 0440 root:root by the beitlab-pi-link package)
+#
+# The link (user beitlab-pi-link) starts Studio Linux jobs (linux.run) through this one helper, as
+# the unprivileged beitlab-job account. The rule only lowers privilege: it names no root command.
+# beitlab-job itself has no rule here or anywhere, so a job cannot use sudo.
+Defaults:beitlab-pi-link !requiretty, !lecture, env_reset
+# The script comes on stdin and stdout/stderr are streamed apart: never a pseudo-terminal (Raspberry
+# Pi OS sets use_pty), and no I/O log of students' programs.
+Defaults!/usr/lib/beitlab-pi-link/pi-job !use_pty, !log_output, !log_input
+beitlab-pi-link ALL=(beitlab-job) NOPASSWD: /usr/lib/beitlab-pi-link/pi-job

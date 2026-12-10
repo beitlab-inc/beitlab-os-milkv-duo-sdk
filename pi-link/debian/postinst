@@ -1,0 +1,59 @@
+#!/bin/sh
+# beitlab-pi-link postinst: the two system accounts, the private folders, the device secret, and the
+# two services (the link, and the terminal when a terminal user is set).
+set -e
+
+job_groups_ok() {
+    # The job account must never reach root: no admin group, and no sudo rule of any kind.
+    for g in $(id -nG beitlab-job); do
+        case "$g" in sudo|wheel|adm|admin|root|lpadmin|netdev|docker|lxd|disk|shadow|beitlab-pi-link)
+            echo "beitlab-pi-link: beitlab-job must not be in group $g; remove it and reinstall" >&2
+            return 1 ;;
+        esac
+    done
+    if sudo -n -l -U beitlab-job 2>/dev/null | grep -q "may run the following"; then
+        echo "beitlab-pi-link: beitlab-job has a sudo rule; remove it and reinstall" >&2
+        return 1
+    fi
+}
+
+in_terminal_service() {
+    grep -qs 'beitlab-pi-terminal\.service' /proc/self/cgroup
+}
+
+if [ "$1" = configure ]; then
+    getent passwd beitlab-pi-link >/dev/null || adduser --quiet --system --group \
+        --home /var/lib/beitlab-pi-link --no-create-home --shell /usr/sbin/nologin beitlab-pi-link
+    getent passwd beitlab-job >/dev/null || adduser --quiet --system --group \
+        --home /var/lib/beitlab-pi-link/jobs --no-create-home --shell /usr/sbin/nologin beitlab-job
+    # Robot programs may use the Pi's GPIO, I2C and SPI (Raspberry Pi OS groups, where they exist).
+    for g in gpio i2c spi; do
+        if getent group "$g" >/dev/null; then adduser --quiet beitlab-job "$g"; fi
+    done
+    job_groups_ok
+    install -d -o root -g root -m 0755 /var/lib/beitlab-pi-link
+    install -d -o beitlab-pi-link -g beitlab-pi-link -m 0700 /var/lib/beitlab-pi-link/staging
+    install -d -o beitlab-job -g beitlab-job -m 0700 /var/lib/beitlab-pi-link/jobs
+    install -d -o root -g root -m 0755 /etc/beitlab-pi-link
+    chmod 0440 /etc/sudoers.d/beitlab-pi-link
+    visudo -cqf /etc/sudoers.d/beitlab-pi-link
+    /usr/bin/beitlab-pi-link --init >/dev/null
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload
+        systemctl enable beitlab-pi-link.service >/dev/null 2>&1 || true
+        if [ -s /etc/beitlab-pi-link/url ]; then systemctl restart beitlab-pi-link.service || true; fi
+        if [ -s /etc/beitlab-pi-link/url ] && [ -s /etc/beitlab-pi-link/terminal-user ]; then
+            systemctl enable beitlab-pi-terminal.service >/dev/null 2>&1 || true
+            # Run from the Studio terminal itself, a restart would end this very install. The
+            # running terminal then starts the new version by itself once no session is open.
+            if ! in_terminal_service; then systemctl restart beitlab-pi-terminal.service || true; fi
+        fi
+    fi
+    echo "beitlab-pi-link installed. The board card (claim it in Studio, My boards, Add board):"
+    /usr/bin/beitlab-pi-link --card
+    if [ ! -s /etc/beitlab-pi-link/url ]; then
+        echo "Set the Studio address: sudo beitlab-pi-link --set-url https://<studio address>"
+        echo "then: sudo systemctl start beitlab-pi-link"
+    fi
+fi
+exit 0

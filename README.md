@@ -51,9 +51,15 @@ scripts/               configure-image.py, configure-wifi.py, fetch-freertos.sh,
                        check-dtb.py, flash.sh,
                        acceptance.py (tests 1-7 over SSH, PC side)
 docs/                  FLASH.md, sdk-notes.md
+pi-link/               beitlab-pi-link: connects a Raspberry Pi to Studio (see pi-link/README.md)
 .github/workflows/     source tests, image build, draft Release assets
 SDK/images/builds      external cache only; see docs/CI.md
 ```
+
+## Raspberry Pi
+
+A Raspberry Pi 4 or 5 connects to Studio with `beitlab-pi-link`, installed by one command on the
+Pi. See [pi-link/README.md](pi-link/README.md). Its releases are tagged `pi-link-v<version>`.
 
 ## Intended use
 

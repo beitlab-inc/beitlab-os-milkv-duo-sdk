@@ -1,0 +1,32 @@
+[Unit]
+Description=beitlab Studio Pi terminal (the human terminal of Studio, outbound to the Studio)
+Documentation=file:/usr/share/doc/beitlab-pi-link/README.md
+Wants=network-online.target
+After=network-online.target time-sync.target
+# Off until the Studio address and the terminal user are set:
+#   beitlab-pi-link --set-url URL; beitlab-pi-link --set-terminal-user NAME
+ConditionPathExists=/etc/beitlab-pi-link/url
+ConditionPathExists=/etc/beitlab-pi-link/terminal-user
+
+[Service]
+Type=simple
+# Root, and deliberately not sandboxed (no ProtectSystem=, ProtectHome=, PrivateTmp= or
+# NoNewPrivileges=): the shell it opens is the terminal user's own login shell, which administers
+# the Pi with that user's sudo. Root is needed only to switch to that user;
+# the shell itself never runs as root. The service does only the /v1/device/terminal exchange: no
+# jobs, no listening socket.
+User=root
+# The secret file is root-only; systemd hands it to this service. The shell's environment has no
+# CREDENTIALS_DIRECTORY and the terminal user cannot read /run/credentials without sudo.
+LoadCredential=device-secret:/etc/beitlab-pi-link/device-secret
+ExecStart=/usr/bin/beitlab-pi-link --terminal
+Restart=always
+RestartSec=10
+# Exit 3: no valid address, secret or terminal user; stay off until the installer starts it again.
+RestartPreventExitStatus=3
+UMask=0022
+# Stopping the service ends the shell and everything started from it.
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target
